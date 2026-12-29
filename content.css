@@ -1,0 +1,95 @@
+.lpb-slot {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  min-width: 48px;
+  position: relative;
+}
+
+.lpb-slot.lpb-fallback-slot {
+  border-top: 1px solid rgba(0, 0, 0, 0.08);
+  margin-top: 6px;
+  width: 100%;
+}
+
+.lpb-save-button {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  color: rgba(0, 0, 0, 0.6);
+  cursor: pointer;
+  display: flex;
+  flex: 1;
+  font: inherit;
+  font-weight: 600;
+  gap: 6px;
+  justify-content: center;
+  min-height: 48px;
+  padding: 8px 10px;
+}
+
+.lpb-save-button:hover,
+.lpb-save-button:focus-visible {
+  background: rgba(0, 0, 0, 0.08);
+  color: #0a66c2;
+  outline: none;
+}
+
+.lpb-save-button svg {
+  height: 21px;
+  width: 21px;
+}
+
+.lpb-save-button[data-saved="true"] {
+  color: #0a66c2;
+}
+
+.lpb-overlay {
+  align-items: center;
+  background: rgba(0, 0, 0, 0.52);
+  display: flex;
+  inset: 0;
+  justify-content: center;
+  padding: 20px;
+  position: fixed;
+  z-index: 2147483647;
+}
+
+.lpb-dialog {
+  background: #fff;
+  border-radius: 14px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.28);
+  box-sizing: border-box;
+  color: #191919;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  max-height: min(650px, 90vh);
+  overflow: auto;
+  padding: 22px;
+  width: min(430px, 96vw);
+}
+
+.lpb-dialog * { box-sizing: border-box; }
+.lpb-dialog-head { align-items: center; display: flex; justify-content: space-between; margin-bottom: 16px; }
+.lpb-dialog h2 { font-size: 21px; line-height: 1.25; margin: 0; }
+.lpb-close { background: transparent; border: 0; border-radius: 50%; cursor: pointer; font-size: 25px; height: 36px; line-height: 1; width: 36px; }
+.lpb-close:hover { background: #f3f2ef; }
+.lpb-captured { background: #f3f6f8; border-radius: 8px; color: #555; font-size: 13px; line-height: 1.4; margin-bottom: 16px; overflow: hidden; padding: 10px 12px; text-overflow: ellipsis; white-space: nowrap; }
+.lpb-label { display: block; font-size: 13px; font-weight: 650; margin: 13px 0 6px; }
+.lpb-dialog select,
+.lpb-dialog input,
+.lpb-dialog textarea { border: 1px solid #888; border-radius: 7px; font: inherit; padding: 10px; width: 100%; }
+.lpb-dialog textarea { min-height: 78px; resize: vertical; }
+.lpb-folder-row { display: grid; gap: 8px; grid-template-columns: 1fr auto; }
+.lpb-secondary { background: #fff; border: 1px solid #0a66c2; border-radius: 999px; color: #0a66c2; cursor: pointer; font-weight: 650; padding: 8px 13px; white-space: nowrap; }
+.lpb-primary { background: #0a66c2; border: 0; border-radius: 999px; color: #fff; cursor: pointer; font-size: 15px; font-weight: 650; margin-top: 18px; padding: 11px 20px; width: 100%; }
+.lpb-primary:hover { background: #004182; }
+.lpb-status { color: #666; font-size: 13px; margin-top: 10px; min-height: 18px; text-align: center; }
+.lpb-status[data-kind="error"] { color: #b24020; }
+.lpb-toast { background: #191919; border-radius: 7px; bottom: 24px; color: #fff; font: 600 14px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; left: 50%; max-width: 90vw; padding: 12px 18px; position: fixed; transform: translateX(-50%); z-index: 2147483647; }
+
+@media (max-width: 700px) {
+  .lpb-save-button span { display: none; }
+  .lpb-save-button { padding-inline: 4px; }
+}

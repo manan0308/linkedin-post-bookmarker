@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>LinkedIn Post Library</title>
+    <link rel="stylesheet" href="library.css">
+  </head>
+  <body>
+    <div class="shell">
+      <aside>
+        <div class="brand">
+          <img class="brand-icon" src="icons/icon48.png" alt="">
+          <div><strong>Post Bookmarker</strong><span>Your private LinkedIn library</span></div>
+        </div>
+
+        <nav id="smart-folders" aria-label="Library filters">
+          <button class="nav-item active" data-view="All"><span>All posts</span><em id="all-count">0</em></button>
+          <button class="nav-item" data-view="Favorites"><span>Favorites</span><em id="favorite-count">0</em></button>
+          <button class="nav-item" data-view="Unread"><span>Unread</span><em id="unread-count">0</em></button>
+        </nav>
+
+        <div class="section-title"><span>Folders</span><button id="new-folder" aria-label="Create folder" title="Create folder">+</button></div>
+        <nav id="folder-list" aria-label="Folders"></nav>
+
+        <div class="aside-foot">Everything is stored locally in Chrome.</div>
+      </aside>
+
+      <main>
+        <header>
+          <div>
+            <h1 id="view-title">All posts</h1>
+            <p id="result-count">0 posts</p>
+          </div>
+          <div class="toolbar">
+            <button class="secondary" id="export-csv">Export CSV</button>
+            <button class="secondary" id="export-json">Backup JSON</button>
+            <button class="secondary" id="import-json">Restore</button>
+            <input id="import-file" type="file" accept="application/json,.json" hidden>
+          </div>
+        </header>
+
+        <section class="controls">
+          <label class="search">
+            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m16 16 4 4"/></svg>
+            <input id="search" aria-label="Search bookmarks" type="search" placeholder="Search authors, post text, notes, folders or tags">
+          </label>
+          <select id="sort" aria-label="Sort posts">
+            <option value="newest">Newest saved</option>
+            <option value="oldest">Oldest saved</option>
+            <option value="author">Author A–Z</option>
+          </select>
+          <button id="delete-folder" class="danger-text" hidden>Delete folder</button>
+        </section>
+
+        <section id="bookmark-grid" class="bookmark-grid" aria-live="polite"></section>
+        <section id="empty" class="empty" hidden>
+          <svg viewBox="0 0 24 24"><path d="M6.5 4.75A1.75 1.75 0 0 1 8.25 3h7.5a1.75 1.75 0 0 1 1.75 1.75V21L12 17.35 6.5 21V4.75Z"/></svg>
+          <h2>No matching posts</h2>
+          <p>Save a post from LinkedIn or try a different search.</p>
+          <a href="https://www.linkedin.com/feed/" target="_blank" rel="noopener">Open LinkedIn</a>
+        </section>
+      </main>
+    </div>
+
+    <div id="edit-overlay" class="overlay" hidden>
+      <form id="edit-form" class="dialog">
+        <div class="dialog-head"><h2>Edit bookmark</h2><button type="button" id="close-edit" aria-label="Close">×</button></div>
+        <div id="edit-preview" class="dialog-preview"></div>
+        <input id="edit-id" type="hidden">
+        <label>Folder<select id="edit-folder"></select></label>
+        <label>Note<textarea id="edit-note" placeholder="Why did you save this?"></textarea></label>
+        <label>Tags<input id="edit-tags" placeholder="leadership, startups"></label>
+        <div class="dialog-actions"><button type="button" class="secondary" id="cancel-edit">Cancel</button><button type="submit" class="primary">Save changes</button></div>
+      </form>
+    </div>
+
+    <div id="toast" role="status" class="toast" hidden></div>
+    <script src="library.js"></script>
+  </body>
+</html>

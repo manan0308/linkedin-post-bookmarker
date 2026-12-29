@@ -1,0 +1,44 @@
+:root {
+  color-scheme: light;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+* { box-sizing: border-box; }
+body { background: #f5f7f8; color: #191919; margin: 0; min-height: 500px; width: 380px; }
+button, input { font: inherit; }
+header { align-items: center; background: #fff; border-bottom: 1px solid #e2e5e7; display: flex; justify-content: space-between; padding: 15px 16px; }
+.brand { align-items: center; display: flex; gap: 11px; }
+.brand-icon { align-items: center; background: #0a66c2; border-radius: 7px; color: #fff; display: flex; font-family: Arial, sans-serif; font-size: 17px; font-weight: 800; height: 34px; justify-content: center; letter-spacing: -1px; width: 34px; }
+h1 { font-size: 16px; line-height: 1.25; margin: 0; }
+header p { color: #666; font-size: 12px; margin: 2px 0 0; }
+.icon-button { align-items: center; background: transparent; border: 0; border-radius: 50%; cursor: pointer; display: flex; height: 36px; justify-content: center; width: 36px; }
+.icon-button:hover { background: #eef3f8; }
+.icon-button svg { fill: none; height: 19px; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8; width: 19px; }
+main { padding: 14px; }
+.search-wrap { align-items: center; background: #fff; border: 1px solid #d6dade; border-radius: 8px; display: flex; gap: 8px; padding: 0 11px; }
+.search-wrap:focus-within { border-color: #0a66c2; box-shadow: 0 0 0 1px #0a66c2; }
+.search-wrap svg { fill: none; height: 18px; stroke: #555; stroke-linecap: round; stroke-width: 2; width: 18px; }
+.search-wrap input { background: transparent; border: 0; height: 40px; min-width: 0; outline: none; width: 100%; }
+.folders { display: flex; gap: 7px; margin: 12px 0; overflow-x: auto; padding-bottom: 3px; scrollbar-width: none; }
+.folders::-webkit-scrollbar { display: none; }
+.folder-chip { background: #fff; border: 1px solid #9aa0a6; border-radius: 999px; color: #444; cursor: pointer; flex: 0 0 auto; font-size: 12px; font-weight: 600; padding: 6px 10px; }
+.folder-chip:hover { border-color: #0a66c2; color: #0a66c2; }
+.folder-chip.active { background: #e8f3ff; border-color: #0a66c2; color: #0a66c2; }
+.bookmark-list { display: grid; gap: 9px; }
+.bookmark { background: #fff; border: 1px solid #e1e4e6; border-radius: 10px; cursor: pointer; padding: 12px; transition: border-color .15s, transform .15s; }
+.bookmark:hover { border-color: #9cbfe2; transform: translateY(-1px); }
+.bookmark-top { align-items: center; display: flex; gap: 8px; justify-content: space-between; }
+.author { font-size: 13px; font-weight: 700; max-width: 230px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.date { color: #777; flex: 0 0 auto; font-size: 11px; }
+.preview { color: #444; display: -webkit-box; font-size: 12px; line-height: 1.4; margin: 6px 0 8px; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.bookmark-bottom { align-items: center; display: flex; justify-content: space-between; }
+.folder-label { background: #eef3f8; border-radius: 999px; color: #365f85; font-size: 10px; font-weight: 650; padding: 3px 7px; }
+.tags { color: #777; font-size: 10px; max-width: 170px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.empty { align-items: center; color: #666; display: flex; flex-direction: column; gap: 7px; padding: 52px 28px; text-align: center; }
+.empty[hidden] { display: none; }
+.empty svg { fill: none; height: 36px; stroke: #7f8c97; stroke-linejoin: round; stroke-width: 1.5; width: 36px; }
+.empty strong { color: #333; font-size: 14px; }
+.empty span { font-size: 12px; line-height: 1.45; }
+footer { align-items: center; background: #fff; border-top: 1px solid #e2e5e7; display: flex; justify-content: space-between; padding: 11px 15px; }
+footer button { background: transparent; border: 0; color: #0a66c2; cursor: pointer; font-size: 12px; font-weight: 700; padding: 3px 0; }
+footer span { color: #888; font-size: 10px; }
