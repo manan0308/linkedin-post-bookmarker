@@ -110,6 +110,7 @@ test("rejects unrelated links and reserved names then continues handling request
     send({ type: "CREATE_FOLDER", name: "Unread" }),
     /reserved/,
   );
+  await send({ type: "CREATE_FOLDER", name: "Hiring" });
   assert.equal(
     (await send({ type: "CREATE_FOLDER", name: "hiring" })).name,
     "Hiring",
@@ -124,4 +125,41 @@ test("the extension only requests storage and runs its content script on LinkedI
     "https://www.linkedin.com/*",
   ]);
   assert.equal(manifest.host_permissions, undefined);
+});
+
+test("edits links and titles, preserves them in backups, and avoids accidental overwrites", async () => {
+  const send = fixture();
+  const { bookmark } = await send(
+    save(89, { title: "Original", author: "Writer" }),
+  );
+  await assert.rejects(
+    send({ ...save(89), createOnly: true }),
+    /already saved/,
+  );
+  await send(save(90));
+  await assert.rejects(
+    send({
+      type: "UPDATE_BOOKMARK",
+      id: bookmark.id,
+      changes: { url: link(90) },
+    }),
+    /already uses/,
+  );
+  await send({
+    type: "UPDATE_BOOKMARK",
+    id: bookmark.id,
+    changes: {
+      url: "linkedin.com/posts/test/",
+      title: "Revised",
+      author: "Editor",
+    },
+  });
+  const payload = await send({ type: "GET_DATA" });
+  const restored = await fixture()({ type: "IMPORT_DATA", payload });
+  const result = restored.bookmarks.find((item) =>
+    item.url.endsWith("/posts/test/"),
+  );
+  assert.equal(result.title, "Revised");
+  assert.equal(result.author, "Editor");
+  assert.equal(restored.added, 2);
 });

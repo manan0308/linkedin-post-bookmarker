@@ -1,13 +1,13 @@
-// Shared by the extension worker and the sample library. A storage adapter is the
-// only dependency. Chrome supplies persistent storage and the demo uses memory.
+// Both the browser library and Chrome extension use the same validation and backup format.
 function createBookmarkStore(storage) {
-  const defaults = ["Read later", "Hiring", "Gyaan", "Investing", "Writing ideas"];
+  const defaults = ["Read later"];
   const clean = value => String(value ?? "").trim();
   const cleanTags = tags => Array.isArray(tags) ? [...new Set(tags.map(clean).filter(Boolean))] : [];
 
   function linkedinUrl(input, post = true) {
     try {
-      const url = new URL(input);
+      const raw = clean(input);
+      const url = new URL(/^(?:www\.)?linkedin\.com\//i.test(raw) ? "https://" + raw : raw);
       if (!["http:", "https:"].includes(url.protocol) || url.username || url.password || url.port) return "";
       if (url.hostname !== "linkedin.com" && !url.hostname.endsWith(".linkedin.com")) return "";
       const path = decodeURIComponent(url.pathname);
@@ -46,6 +46,7 @@ function createBookmarkStore(storage) {
     return {
       id: crypto.randomUUID(),
       url,
+      title: clean(item.title),
       author: clean(item.author) || "Unknown author",
       authorUrl: linkedinUrl(item.authorUrl, false),
       preview: clean(item.preview).slice(0, 1000),
@@ -83,7 +84,11 @@ function createBookmarkStore(storage) {
         if (index < 0) {
           bookmarks.unshift(bookmark);
         } else {
+          if (message.createOnly) throw new Error("You’ve already saved this link. Open the existing post to edit it.");
           const existing = bookmarks[index];
+          if (!bookmark.title) bookmark.title = existing.title || "";
+          if (bookmark.author === "Unknown author") bookmark.author = existing.author;
+          if (!bookmark.preview) bookmark.preview = existing.preview || "";
           for (const key of ["id", "savedAt", "favorite", "read"]) bookmark[key] = existing[key];
           if (message.quick) {
             bookmark.note = existing.note;
@@ -99,6 +104,20 @@ function createBookmarkStore(storage) {
         const bookmark = bookmarks.find(item => item.id === message.id);
         if (!bookmark) throw new Error("Bookmark not found");
         const changes = message.changes || {};
+        if ("url" in changes) {
+          const url = linkedinUrl(changes.url);
+          if (!url) throw new Error("Use a LinkedIn post or article link.");
+          if (bookmarks.some(item => item.id !== message.id && linkedinUrl(item.url) === url)) {
+            throw new Error("A different bookmark already uses this link.");
+          }
+          bookmark.url = url;
+        }
+        if ("title" in changes) bookmark.title = clean(changes.title);
+        if ("author" in changes) {
+          const author = clean(changes.author) || "Unknown author";
+          if (bookmark.author !== author) bookmark.authorUrl = "";
+          bookmark.author = author;
+        }
         if ("folder" in changes) bookmark.folder = addFolder(folders, changes.folder);
         if ("note" in changes) bookmark.note = clean(changes.note);
         if ("tags" in changes) bookmark.tags = cleanTags(changes.tags);
@@ -137,6 +156,8 @@ function createBookmarkStore(storage) {
         if (!Array.isArray(payload?.bookmarks)) throw new Error("Invalid backup file");
         const byUrl = new Map(bookmarks.map(item => [linkedinUrl(item.url) || item.url, item]));
         let skipped = 0;
+        let added = 0;
+        let replaced = 0;
         if (Array.isArray(payload.folders)) {
           for (const name of payload.folders) {
             if (typeof name === "string" && name.trim()) addFolder(folders, name);
@@ -146,13 +167,17 @@ function createBookmarkStore(storage) {
           if (!linkedinUrl(item?.url)) { skipped++; continue; }
           const bookmark = newBookmark(item, folders);
           const previous = byUrl.get(bookmark.url);
-          if (previous) bookmark.id = previous.id;
+          if (previous) {
+            bookmark.id = previous.id;
+            if (!("title" in item)) bookmark.title = previous.title || "";
+            replaced++;
+          } else added++;
           if (Number.isFinite(Date.parse(item.savedAt))) bookmark.savedAt = new Date(item.savedAt).toISOString();
           byUrl.set(bookmark.url, bookmark);
         }
         bookmarks = [...byUrl.values()].sort((a, b) => new Date(b.savedAt) - new Date(a.savedAt));
         await save();
-        return { bookmarks, folders, skipped };
+        return { bookmarks, folders, skipped, added, replaced };
       }
 
       default:

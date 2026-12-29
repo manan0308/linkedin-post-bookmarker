@@ -43,7 +43,7 @@ function renderBookmarks() {
   const query = document.querySelector("#search").value.trim().toLowerCase();
   const filtered = allBookmarks.filter((item) => {
     const folderMatches = activeFolder === "All" || item.folder === activeFolder;
-    const haystack = [item.author, item.preview, item.note, item.folder, ...(item.tags || [])].join(" ").toLowerCase();
+    const haystack = [item.title, item.url, item.author, item.preview, item.note, item.folder, ...(item.tags || [])].join(" ").toLowerCase();
     return folderMatches && (!query || haystack.includes(query));
   }).slice(0, 20);
   const list = document.querySelector("#bookmarks");
@@ -54,7 +54,7 @@ function renderBookmarks() {
         <span class="author">${item.favorite ? "★ " : ""}${escapeHtml(item.author || "Unknown author")}</span>
         <span class="date">${formatDate(item.savedAt)}</span>
       </div>
-      <p class="preview">${escapeHtml(item.preview || item.note || "LinkedIn post")}</p>
+      <p class="preview">${escapeHtml(item.title || item.preview || item.note || "LinkedIn post")}</p>
       <div class="bookmark-bottom">
         <span class="folder-label">${escapeHtml(item.folder)}</span>
         <span class="tags">${(item.tags || []).map((tag) => `#${escapeHtml(tag)}`).join(" ")}</span>

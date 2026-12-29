@@ -6,7 +6,7 @@ const path = require("node:path"),
 const os = require("node:os");
 const { execFileSync } = require("node:child_process");
 const scratch = fs.mkdtempSync(path.join(os.tmpdir(), "bookmarker-check-"));
-const root = path.join(scratch, "demo");
+const root = path.join(scratch, "web");
 const ext = path.join(scratch, "extension");
 execFileSync("python3", [
   path.resolve(__dirname, "..", "build.py"),
@@ -37,13 +37,13 @@ const server = http.createServer((req, res) => {
         "</body></html>",
     );
   }
-  if (!req.url.startsWith("/nested/demo/")) {
+  if (!req.url.startsWith("/ai-tinkering/bookmarker/")) {
     res.statusCode = 404;
     return res.end();
   }
   let f = path.resolve(
     root,
-    req.url.slice("/nested/demo/".length) || "index.html",
+    req.url.slice("/ai-tinkering/bookmarker/".length) || "index.html",
   );
   if (!f.startsWith(root + path.sep) || !fs.existsSync(f)) {
     res.statusCode = 404;
@@ -88,12 +88,9 @@ const server = http.createServer((req, res) => {
     const watch = (p) => p.on("pageerror", (e) => errors.push(String(e)));
     const p = await ctx.newPage();
     watch(p);
-    const demo = base + "/nested/demo/";
-    await p.goto(demo);
-    await p.waitForSelector(".card");
-    assert.equal(await p.locator("input[type=file]").count(), 0);
-    assert.equal(await p.locator('a[href^="http"]').count(), 0);
-    assert.equal(await p.locator(".card").count(), 9);
+    await p.goto(base + "/ai-tinkering/bookmarker/");
+    await p.waitForSelector("#edit-form");
+    assert.equal(await p.locator(".card").count(), 0);
     for (const width of [1380, 390, 320]) {
       await p.setViewportSize({ width, height: 850 });
       assert.equal(
@@ -101,40 +98,41 @@ const server = http.createServer((req, res) => {
         width,
       );
     }
-    await p.setViewportSize({ width: 1380, height: 890 });
-    await p.fill("#search", "interviews");
-    assert.equal(await p.locator(".card").count(), 2);
-    await p.fill("#search", "");
-    await p.click('[data-view="Favorites"]');
-    assert.equal(await p.locator(".card").count(), 3);
-    await p.locator(".favorite").first().click();
-    await p.waitForFunction(
-      () => document.querySelectorAll(".card").length === 2,
-    );
-    await p.locator("[data-action=edit]").first().click();
-    await p.fill("#edit-note", "Temporary demo note");
-    await p.click("#edit-form [type=submit]");
-    await p.waitForSelector('.note:text("Temporary demo note")');
-    p.once("dialog", (d) => d.accept("New Folder"));
-    await p.click("#new-folder");
-    await p.waitForSelector('#view-title:text("New Folder")');
-    await p.click("#reset-demo");
+    await p.fill("#edit-url", "https://www.linkedin.com/posts/library-test/");
+    await p.fill("#edit-title-input", "A saved title");
+    await p.fill("#edit-author", "Test Author");
+    await p.fill("#edit-folder", "Research");
+    await p.fill("#edit-note", "First note");
+    await p.fill("#edit-tags", "alpha, beta");
+    await p.check("#edit-favorite");
+    await p.click("#save-post");
     await p.waitForSelector(".card");
-    assert.equal(
-      await p.locator('.note:text("Temporary demo note")').count(),
-      0,
-    );
-    for (const sel of ["#export-csv", "#export-json", "[download]"]) {
-      const [download] = await Promise.all([
-        p.waitForEvent("download"),
-        p.click(sel),
+    await p.reload();
+    await p.waitForSelector(".favorite.active");
+    await p.fill("#search", "absent");
+    assert.equal(await p.locator(".card").count(), 0);
+    await p.fill("#search", "alpha");
+    assert.equal(await p.locator(".card").count(), 1);
+    await p.click("[data-action=edit]");
+    await p.fill("#edit-note", "Updated note");
+    await p.click("#save-post");
+    await p.waitForSelector('.note:text("Updated note")');
+    const downloadFile = async (page, sel) => {
+      const [file] = await Promise.all([
+        page.waitForEvent("download"),
+        page.click(sel),
       ]);
-      assert.equal(await download.failure(), null);
-      console.log("Synthetic download:", download.suggestedFilename());
-    }
-    assert.deepEqual(errors, []);
-    assert.deepEqual(external, []);
-    console.log("Static demo passed.");
+      assert.equal(await file.failure(), null);
+      return file.path();
+    };
+    const backup = await downloadFile(p, "#export-json");
+    await downloadFile(p, "#export-csv");
+    await downloadFile(p, "[download]");
+    p.once("dialog", (d) => d.accept());
+    await p.click("[data-action=delete]");
+    await p.waitForSelector("#edit-form");
+    assert.equal(await p.locator(".card").count(), 0);
+    console.log("Web library passed.");
     const sw =
       ctx.serviceWorkers()[0] || (await ctx.waitForEvent("serviceworker"));
     const origin = "chrome-extension://" + new URL(sw.url()).hostname;
@@ -144,7 +142,7 @@ const server = http.createServer((req, res) => {
     await feed.waitForSelector(".lpb-save-button");
     assert.equal(await feed.locator(".lpb-save-button").count(), 3);
     await feed.locator(".lpb-save-button").first().click();
-    await feed.selectOption("#lpb-folder", "Hiring");
+    await feed.selectOption("#lpb-folder", "Read later");
     await feed.fill("#lpb-note", "Synthetic note");
     await feed.fill("#lpb-tags", "team, team, project");
     await feed.click(".lpb-primary");
@@ -153,7 +151,7 @@ const server = http.createServer((req, res) => {
       .locator(".lpb-save-button")
       .nth(1)
       .click({ modifiers: ["Shift"] });
-    await feed.waitForSelector('.lpb-toast:text("Saved to Hiring")');
+    await feed.waitForSelector('.lpb-toast:text("Saved to Read later")');
     await feed.locator(".lpb-save-button").nth(2).click();
     await feed.fill(
       "#lpb-url",
@@ -179,6 +177,16 @@ const server = http.createServer((req, res) => {
     assert.equal(await pop.locator(".bookmark").count(), 3);
     await pop.fill("#search", "Synthetic note");
     assert.equal(await pop.locator(".bookmark").count(), 1);
+    lib.once("dialog", (d) => d.accept());
+    await lib.setInputFiles("#import-file", backup);
+    await lib.waitForSelector('.card h2:has-text("A saved title")');
+    const chromeBackup = await downloadFile(lib, "#export-json");
+    await p.setInputFiles("#import-file", chromeBackup);
+    await p.waitForSelector('.card h2:has-text("A saved title")');
+    assert.equal(await p.locator(".card").count(), 4);
+    await p.reload();
+    await p.waitForSelector('.note:text("Updated note")');
+    assert.equal(await p.locator(".favorite.active").count(), 1);
     assert.deepEqual(external, []);
     assert.deepEqual(errors, []);
     console.log("Extension fixture, popup and library passed offline.");
