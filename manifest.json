@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "minimum_chrome_version": "116",
   "name": "LinkedIn Post Bookmarker",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Save LinkedIn posts into private folders with notes and tags.",
   "permissions": [
     "storage"

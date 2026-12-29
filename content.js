@@ -165,6 +165,9 @@
 
     const overlay = document.createElement("div");
     overlay.className = "lpb-overlay";
+    overlay.setAttribute("role", "dialog");
+    overlay.setAttribute("aria-label", "Save LinkedIn post");
+    overlay.setAttribute("aria-modal", "true");
     overlay.innerHTML = `
       <form class="lpb-dialog" aria-label="Save LinkedIn post">
         <div class="lpb-dialog-head">
@@ -186,7 +189,26 @@
         <div class="lpb-status" aria-live="polite">${url ? "Link captured" : "Paste this post’s link or open its own page and save there."}</div>
       </form>`;
 
-    const close = () => overlay.remove();
+    const close = () => {
+      if (!overlay.isConnected) return;
+      overlay.remove();
+      button.focus({ preventScroll: true });
+    };
+    overlay.addEventListener("keydown", (event) => {
+      if (event.isComposing) return;
+      if (event.key === "Escape") {
+        event.stopPropagation();
+        event.preventDefault();
+        close();
+      } else if (event.key === "Tab") {
+        const controls = overlay.querySelectorAll("button:enabled, input:enabled, select:enabled, textarea:enabled");
+        const first = controls[0], last = controls[controls.length - 1];
+        if (event.shiftKey && event.target === first || !event.shiftKey && event.target === last) {
+          event.preventDefault();
+          (event.shiftKey ? last : first).focus();
+        }
+      }
+    });
     overlay.addEventListener("click", (event) => { if (event.target === overlay) close(); });
     overlay.querySelector(".lpb-close").addEventListener("click", close);
     if (lastFolder && folders.includes(lastFolder)) overlay.querySelector("#lpb-folder").value = lastFolder;
@@ -234,6 +256,7 @@
       }
     });
     document.body.appendChild(overlay);
+    overlay.querySelector(url ? ".lpb-close" : "#lpb-url").focus();
   }
 
   async function quickSavePost(post, button) {

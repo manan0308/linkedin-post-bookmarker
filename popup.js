@@ -35,7 +35,7 @@ function renderFolders() {
   }, Object.create(null));
   document.querySelector("#folders").innerHTML = ["All", ...allFolders].map((folder) => {
     const count = folder === "All" ? allBookmarks.length : (counts[folder] || 0);
-    return `<button class="folder-chip${folder === activeFolder ? " active" : ""}" data-folder="${escapeHtml(folder)}">${escapeHtml(folder)} · ${count}</button>`;
+    return `<button aria-pressed="${activeFolder === folder}" class="folder-chip${folder === activeFolder ? " active" : ""}" data-folder="${escapeHtml(folder)}">${escapeHtml(folder)} · ${count}</button>`;
   }).join("");
 }
 
@@ -81,7 +81,11 @@ document.querySelector("#folders").addEventListener("click", (event) => {
   const button = event.target.closest("[data-folder]");
   if (!button) return;
   activeFolder = button.dataset.folder;
-  render();
+  for (const chip of document.querySelectorAll(".folder-chip")) {
+    chip.classList.toggle("active", chip === button);
+    chip.setAttribute("aria-pressed", String(chip === button));
+  }
+  renderBookmarks();
 });
 document.querySelector("#bookmarks").addEventListener("click", (event) => {
   const bookmark = allBookmarks.find((item) => item.id === event.target.closest("[data-id]")?.dataset.id);
@@ -89,6 +93,7 @@ document.querySelector("#bookmarks").addEventListener("click", (event) => {
 });
 document.querySelector("#bookmarks").addEventListener("keydown", (event) => {
   if (!["Enter", " "].includes(event.key)) return;
+  event.preventDefault();
   const bookmark = allBookmarks.find((item) => item.id === event.target.closest("[data-id]")?.dataset.id);
   if (bookmark) chrome.tabs.create({ url: bookmark.url });
 });

@@ -16,16 +16,17 @@ button, a, summary { cursor:pointer }
 button { padding:0; border:0; background:none }
 a { color:var(--blue); text-decoration:none }
 a:hover { text-decoration:underline }
-:focus-visible { outline:3px solid #81bdf5; outline-offset:3px }
+:focus-visible { outline:3px solid #448ccc; outline-offset:3px }
 svg { width:18px; height:18px; flex:none; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round }
-.topbar, .brand, .download, .nav-item, .section-title, header, .controls, .form-actions, .check, .search, .card-head, .card-foot { display:flex; align-items:center; gap:10px }
+.topbar, .brand, .download, .nav-item, .section-title, main > header, .controls, .form-actions, .check, .search, .card-head, .card-foot { display:flex; align-items:center; gap:10px }
 .topbar { justify-content:space-between; background:white; min-height:74px; padding:14px max(4%, (100% - 1120px)/2); border-bottom:1px solid var(--line) }
 .brand { font-size:18px; line-height:1.15; letter-spacing:-.04em }
 .download { background:#e9f3ff; border-radius:8px; padding:10px 15px; font-weight:650; font-size:14px; line-height:1.3 }
 .download:hover { text-decoration:none; background:#d8ebff }
+#mobile-folder, .import-label { display:none }
 .shell { margin:0 auto; display:grid; grid-template-columns:215px minmax(0,1fr); gap:clamp(32px,5vw,72px); max-width:1120px; width:92%; padding:44px 0 64px }
 aside { min-width:0 }
-nav { display:grid; gap:5px }
+aside nav { display:grid; gap:5px }
 .nav-item { width:100%; min-width:0; padding:11px 13px; font-size:14px; font-weight:550; color:#40576c; border-radius:8px; text-align:left }
 .nav-item:is(.active,:hover) { background:#e2eefc; color:var(--blue) }
 .nav-item.active { font-weight:700 }
@@ -38,7 +39,7 @@ nav { display:grid; gap:5px }
 .side-tools button { display:block; padding:8px 12px; font-size:14px; color:var(--blue); font-weight:600 }
 .side-tools button:hover, summary:hover { text-decoration:underline }
 main { min-width:0 }
-header { justify-content:space-between; margin-bottom:22px }
+main > header { justify-content:space-between; margin-bottom:22px }
 h1 { font-size:32px; letter-spacing:-.045em; line-height:1.15; overflow-wrap:anywhere }
 #result-count { color:var(--muted); margin-top:5px; font-size:14px }
 h2 { font-size:20px; line-height:1.35; letter-spacing:-.025em }
@@ -51,11 +52,11 @@ h2 { font-size:20px; line-height:1.35; letter-spacing:-.025em }
 .editor { padding:clamp(20px,3vw,34px); display:grid; gap:19px 22px; grid-template-columns:repeat(2,minmax(0,1fr)); margin-bottom:24px }
 .wide, .editor h2 { grid-column:1 / -1 }
 .editor label { font-weight:600; font-size:14px }
-input:not([type=checkbox]), textarea, select, .search { background:white; border:1px solid #c9d6e0; border-radius:8px; width:100%; min-width:0; padding:11px 13px; font-weight:400; font-size:15px; line-height:1.4 }
-input::placeholder, textarea::placeholder { color:#718395 }
+input:not([type=checkbox]), textarea, select, .search { background:white; border:1px solid #c9d6e0; border-radius:8px; width:100%; min-width:0; padding:11px 13px; font-weight:400; font-size:16px; line-height:1.4 }
+input::placeholder, textarea::placeholder { color:#586e82 }
 .editor input:not([type=checkbox]), textarea { display:block; margin-top:6px }
 .editor textarea { resize:vertical; min-height:76px }
-input:focus-visible, select:focus-visible, textarea:focus-visible, .search:focus-within { outline:2px solid #b9dcff; outline-offset:0; border-color:var(--blue) }
+input:focus-visible, select:focus-visible, textarea:focus-visible, .search:focus-within { outline:2px solid #7fb6ed; outline-offset:0; border-color:var(--blue) }
 .form-actions { justify-content:flex-end; border-top:1px solid #e7eef4; padding-top:20px }
 .check { margin-right:auto; cursor:pointer; gap:7px }
 .check input { width:17px; height:17px; accent-color:var(--blue); margin:0 }
@@ -64,7 +65,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, .search:focus
 .controls { margin-bottom:20px }
 .controls .search { flex:1; color:var(--muted) }
 .search input[type=search] { padding:0; outline:none; border:0; color:var(--ink) }
-.controls select { width:auto; max-width:100%; font-size:14px }
+.controls select { width:auto; max-width:100%; font-size:16px; min-height:46px }
 .bookmark-grid { display:grid; gap:16px; grid-template-columns:repeat(auto-fit,minmax(min(100%,325px),1fr)) }
 .card { padding:22px; display:flex; flex-direction:column; overflow-wrap:anywhere }
 .card-head { align-items:flex-start; justify-content:space-between }
@@ -72,8 +73,8 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, .search:focus
 .card h2 a { color:var(--ink) }
 .published { color:var(--muted); font-weight:500; font-size:12px }
 .author { font-size:14px; font-weight:600; color:var(--blue) }
-.favorite { font-size:24px; line-height:1; color:#94a6b5; padding:0 3px 5px }
-.favorite.active { color:#df9d08 }
+.favorite { font-size:25px; line-height:1; color:#627789; width:44px; height:44px; flex:none; border-radius:50%; background:#f2f6fb }
+.favorite.active { color:#965900; background:#fff1cf }
 .preview, .note { font-size:14px; margin:14px 0 0; color:#395069; white-space:pre-wrap }
 .note { padding:9px 12px; background:#fff8df; border-left:3px solid #e6b93f; color:#554b31 }
 .tags { display:flex; flex-wrap:wrap; gap:6px; margin:14px 0 }
@@ -88,39 +89,93 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, .search:focus
 .info { color:var(--muted); font-size:13px; line-height:1.6; margin-top:24px; padding:0 4px }
 .info h2 { color:#29475f; font-size:14px; margin-bottom:4px }
 summary { color:var(--blue); font-weight:600; margin:10px 0 6px }
-.toast { position:fixed; bottom:20px; left:50%; transform:translateX(-50%); z-index:10; background:#12344f; color:white; width:max-content; max-width:90vw; padding:12px 18px; border-radius:9px; overflow-wrap:anywhere; font-size:14px }
+.toast { position:fixed; bottom:calc(18px + env(safe-area-inset-bottom)); pointer-events:none; left:50%; transform:translateX(-50%); z-index:10; background:#12344f; color:white; width:max-content; max-width:90vw; padding:12px 18px; border-radius:9px; overflow-wrap:anywhere; font-size:14px }
+
+/* Allow the keyboard and the screen's safe areas to leave room for the active field. */
+html { scroll-padding-block:16px max(24px, env(safe-area-inset-bottom)) }
+.shell { padding-bottom:calc(56px + env(safe-area-inset-bottom)) }
+.editor, .editor input, .editor textarea, .search, .card { scroll-margin-block:16px }
+.editor label, .author-wrap, .card, .folder-nav, .side-tools, main > header > div { min-width:0 }
+.tag, .note, .preview, .author-wrap, .info { overflow-wrap:anywhere }
+.nav-item, .side-tools button, .primary, .secondary, .check, .danger-text,
+.download, summary, .card-action { min-height:44px }
+.nav-item, .download, .check, .side-tools button, .card-action, summary { display:flex; align-items:center }
+.card-action { min-width:44px; justify-content:center }
+#new-folder { min-height:44px; min-width:44px; padding:0; font-size:24px }
+.check input { width:20px; height:20px }
+.info { font-size:14px }
+summary { gap:8px; margin:5px 0; line-height:1.4 }
+summary::before { content:"+"; font-size:18px }
+details[open] summary::before { content:"−" }
+#view-title:focus { outline:none }
+.card-foot { gap:6px 10px; padding-top:10px }
+#save-error { padding:10px 12px; border-radius:8px; background:#fff2ee }
 @media (max-width:850px) {
-  .shell { grid-template-columns:minmax(0,1fr); gap:22px; padding-top:18px }
-  nav, .folder-nav, .side-tools { display:flex; overflow-x:auto; gap:6px; align-items:center }
-  .nav-item { width:auto; gap:7px; flex:none; padding:8px 10px; font-size:13px }
-  .nav-item svg { width:15px }
-  .nav-item span { max-width:200px }
-  .section-title { padding:0; margin:0 10px 0 2px }
-  .folder-nav, .side-tools { margin-top:6px; padding-top:6px; border:0 }
-  .side-tools { border-bottom:1px solid var(--line); padding-bottom:9px; gap:14px }
-  .side-tools .section-title { display:none }
-  .side-tools button { font-size:13px; padding:6px 2px; white-space:nowrap }
+  .shell { grid-template-columns:minmax(0,1fr); gap:18px; padding-top:16px }
+  aside { display:grid; grid-template-columns:minmax(0,1fr) minmax(310px,1fr); align-items:center; gap:10px 16px }
+  #smart-folders { grid-column:1/-1; grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px }
+  #smart-folders .nav-item { padding:7px; min-height:46px; justify-content:center; text-align:center; gap:7px }
+  #smart-folders .nav-item em { margin-left:0; font-size:13px }
+  .folder-nav, .side-tools { margin:0; padding:0; border:0; display:flex; align-items:center; gap:6px }
+  .folder-nav .section-title { order:2; margin:0; padding:0 }
+  #folder-list, .folder-nav .section-title span, .side-tools .section-title { display:none }
+  #mobile-folder { display:block; flex:1 1 auto; min-width:0; height:46px; font-size:16px; text-overflow:ellipsis }
+  #new-folder { border-radius:8px; background:#e5effa; color:var(--blue); font-size:22px }
+  .side-tools { justify-content:space-between }
+  .side-tools button { justify-content:center; padding:8px 5px; font-size:13px; flex:1 1 0; line-height:1.3; border-radius:8px; background:#e7f0fa }
+  .is-empty aside { display:block }
+  .is-empty #smart-folders, .is-empty .folder-nav,
+  .is-empty #export-json, .is-empty #export-csv { display:none }
+  .is-empty .side-tools { justify-content:flex-end; gap:12px }
+  .is-empty .import-label { display:block; color:var(--muted); font-size:14px }
+  .is-empty .side-tools button { flex:none; padding-inline:14px }
+  .is-empty main > header { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); margin:0 }
+  .controls .search { min-height:46px }
+  .card-foot { display:grid; grid-template-columns:1fr 1fr; gap:8px; border-top:none; padding-top:0 }
+  .card-action { font-size:14px; margin:0; background:#f2f6fa; border-radius:7px; min-height:46px }
+  .original { color:var(--blue); background:#e5effa }
+  .favorite { width:46px; height:46px }
+  .form-actions { flex-wrap:wrap }
+  .primary, .secondary { min-height:46px; padding:10px 16px }
+  .check { min-height:46px }
+}
+@media (max-width:700px) {
+  aside { grid-template-columns:minmax(0,1fr); gap:8px }
+  #smart-folders .nav-item svg { display:none }
+  .controls { flex-wrap:wrap; gap:8px }
+  .controls .search { flex-basis:100% }
+  .controls select { width:100% }
 }
 @media (max-width:600px) {
-  .topbar { min-height:65px; padding:12px 4% }
-  .brand { font-size:15px; max-width:180px; gap:7px }
+  .topbar { min-height:64px; padding:11px 4% }
+  .brand { font-size:16px; max-width:185px; gap:8px }
   .brand img { width:32px; height:32px }
-  .download { font-size:12px; max-width:123px; padding:7px 10px; gap:6px }
-  .download svg { width:15px }
-  .editor { gap:13px; padding:16px }
+  .download { font-size:13px; max-width:124px; padding:7px 9px; line-height:1.25; gap:7px }
+  .download svg { width:16px }
+  .shell { padding-top:12px; gap:14px }
+  .editor { gap:14px 12px; padding:16px }
+  .editor input:not([type=checkbox]), .editor textarea { padding:11px 10px }
   h1 { font-size:26px }
-  h2 { font-size:18px }
-  header { margin-bottom:16px }
-  input:not([type=checkbox]), textarea, select, .search { font-size:16px }
-  .controls { flex-wrap:wrap }
-  .controls .search { flex-basis:100% }
-  .form-actions { flex-wrap:wrap; gap:10px; padding-top:14px }
-  .primary, .secondary { font-size:13px; padding:11px 14px }
-  .nav-item svg { display:none }
+  h2 { font-size:19px }
+  main > header { margin-bottom:16px }
+  .form-actions { gap:8px; padding-top:13px }
+  .form-actions .primary, .form-actions .secondary { padding-inline:13px }
   .card { padding:16px }
-  .card-foot { gap:8px 12px }
-  .card-action { font-size:12px }
+  .nav-item { font-size:13px }
+  .tags { margin-block:12px }
+  .info { margin-top:10px }
+  .info h2 { margin-bottom:6px }
+}
+@media (max-width:405px) {
+  .form-actions .check:has(+ button:not([hidden])) { flex-basis:100% }
+  .form-actions .check:has(+ button:not([hidden])) ~ button { flex:1 }
+  .nav-item { flex-direction:column; line-height:1.2 }
+  #smart-folders .nav-item { gap:3px }
+  .editor { padding:14px; gap:11px 10px }
+  .side-tools button { font-size:13px; padding:7px 3px }
 }
 @media (max-width:350px) {
   .editor { grid-template-columns:minmax(0,1fr) }
+  .brand { font-size:14px }
+  .download { font-size:12px; max-width:116px }
 }

@@ -91,7 +91,7 @@ const server = http.createServer((req, res) => {
     await p.goto(base + "/ai-tinkering/bookmarker/");
     await p.waitForSelector("#edit-form");
     assert.equal(await p.locator(".card").count(), 0);
-    for (const width of [1380, 390, 320]) {
+    for (const width of [1380, 768, 390, 320]) {
       await p.setViewportSize({ width, height: 850 });
       assert.equal(
         await p.evaluate(() => document.documentElement.scrollWidth),
@@ -109,13 +109,41 @@ const server = http.createServer((req, res) => {
     await p.waitForSelector(".card");
     await p.reload();
     await p.waitForSelector(".favorite.active");
+    for (const width of [1380, 768, 390, 320]) {
+      await p.setViewportSize({ width, height: 850 });
+      assert.equal(
+        await p.evaluate(() => document.documentElement.scrollWidth),
+        width,
+      );
+      assert.equal(
+        await p.evaluate(() =>
+          [
+            ...document.querySelectorAll(
+              "button, .card-action, summary, select, a.download, .search",
+            ),
+          ].every(
+            (el) =>
+              !el.getClientRects().length ||
+              el.getBoundingClientRect().height >= 44,
+          ),
+        ),
+        true,
+      );
+    }
+    await p.selectOption("#mobile-folder", "Read later");
+    assert.equal(await p.locator(".card").count(), 0);
+    await p.selectOption("#mobile-folder", "Research");
+    assert.equal(await p.locator(".card").count(), 1);
     await p.fill("#search", "absent");
     assert.equal(await p.locator(".card").count(), 0);
     await p.fill("#search", "alpha");
     assert.equal(await p.locator(".card").count(), 1);
     await p.click("[data-action=edit]");
+    await p.keyboard.press("Escape");
+    assert.equal(await p.locator("[data-action=edit]:focus").count(), 1);
+    await p.keyboard.press("Enter");
     await p.fill("#edit-note", "Updated note");
-    await p.click("#save-post");
+    await p.keyboard.press("Control+Enter");
     await p.waitForSelector('.note:text("Updated note")');
     const downloadFile = async (page, sel) => {
       const [file] = await Promise.all([
@@ -141,6 +169,13 @@ const server = http.createServer((req, res) => {
     await feed.goto(base + "/fixture");
     await feed.waitForSelector(".lpb-save-button");
     assert.equal(await feed.locator(".lpb-save-button").count(), 3);
+    await feed.locator(".lpb-save-button").first().click();
+    await feed.setViewportSize({ width: 320, height: 540 });
+    assert.equal(await feed.locator(".lpb-close:focus").count(), 1);
+    await feed.keyboard.press("Shift+Tab");
+    assert.equal(await feed.locator(".lpb-primary:focus").count(), 1);
+    await feed.keyboard.press("Escape");
+    assert.equal(await feed.locator(".lpb-save-button:focus").count(), 1);
     await feed.locator(".lpb-save-button").first().click();
     await feed.selectOption("#lpb-folder", "Read later");
     await feed.fill("#lpb-note", "Synthetic note");
@@ -175,6 +210,11 @@ const server = http.createServer((req, res) => {
     await pop.goto(origin + "/popup.html");
     await pop.waitForSelector(".bookmark");
     assert.equal(await pop.locator(".bookmark").count(), 3);
+    await pop.setViewportSize({ width: 320, height: 540 });
+    assert.equal(
+      await pop.evaluate(() => document.documentElement.scrollWidth),
+      320,
+    );
     await pop.fill("#search", "Synthetic note");
     assert.equal(await pop.locator(".bookmark").count(), 1);
     lib.once("dialog", (d) => d.accept());

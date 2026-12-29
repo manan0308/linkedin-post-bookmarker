@@ -15,13 +15,13 @@
         <img src="icons/icon48.png" alt="" width="38" height="38">
         <strong>LinkedIn Post Bookmarker</strong>
       </div>
-      <a class="web-only download" href="linkedin-post-bookmarker.zip" download>
+      <a class="web-only download" aria-label="Download Chrome extension ZIP" href="linkedin-post-bookmarker.zip" download>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>
         <span>Download extension</span>
       </a>
     </div>
 
-    <div class="shell">
+    <div class="shell is-empty">
       <aside>
         <nav id="smart-folders" aria-label="Library filters">
           <button class="nav-item active" data-view="All">
@@ -40,11 +40,13 @@
 
         <div class="folder-nav">
           <div class="section-title"><span>Folders</span><button id="new-folder" aria-label="Create folder" title="Create folder">+</button></div>
+          <select id="mobile-folder" aria-label="Filter by folder"></select>
           <nav id="folder-list" aria-label="Folders"></nav>
         </div>
 
         <section class="side-tools">
           <div class="section-title">Library tools</div>
+          <span class="import-label">Have a backup?</span>
           <button id="import-json">Import JSON</button>
           <button id="export-json">Export JSON</button>
           <button id="export-csv">Export CSV</button>
@@ -57,17 +59,17 @@
         <div id="load-error" role="alert" hidden></div>
         <header>
           <div>
-            <h1 id="view-title">All posts</h1>
-            <p id="result-count">Saved in this browser</p>
+            <h1 id="view-title" tabindex="-1">All posts</h1>
+            <p id="result-count" role="status">Saved in this browser</p>
           </div>
           <button class="primary" id="add-post" hidden>+ Add post</button>
         </header>
 
-        <form id="edit-form" class="editor" autocomplete="off" hidden>
+        <form id="edit-form" class="editor" aria-labelledby="edit-title" autocomplete="off" hidden>
           <h2 id="edit-title">Save your first post</h2>
           <input id="edit-id" type="hidden">
           <label class="wide">LinkedIn link
-            <input id="edit-url" type="text" inputmode="url" spellcheck="false" placeholder="Paste a LinkedIn post or article link" required>
+            <input id="edit-url" type="text" inputmode="url" enterkeyhint="done" autocapitalize="none" autocorrect="off" spellcheck="false" aria-describedby="save-error" placeholder="Paste a LinkedIn link" required>
           </label>
           <label>Title<input id="edit-title-input" placeholder="Add a title"></label>
           <label>Author<input id="edit-author" placeholder="Name"></label>
@@ -75,20 +77,20 @@
             <input id="edit-folder" list="folders" placeholder="Choose or type a folder" required>
             <datalist id="folders"></datalist>
           </label>
-          <label>Tags<input id="edit-tags" placeholder="Tag, tag"></label>
-          <label class="wide">Notes<textarea id="edit-note" placeholder="Why do you want to keep this?" rows="2"></textarea></label>
+          <label>Tags<input id="edit-tags" placeholder="Use commas" autocapitalize="none" spellcheck="false"></label>
+          <label class="wide">Notes<textarea id="edit-note" placeholder="Why save this post?" rows="2"></textarea></label>
           <p id="save-error" class="wide" role="alert" hidden></p>
           <div class="form-actions wide">
             <label class="check"><input type="checkbox" id="edit-favorite"> Favorite</label>
-            <button class="secondary" id="cancel-edit" type="button">Cancel</button>
-            <button class="primary" id="save-post" type="submit">Save post</button>
+            <button class="secondary" id="cancel-edit" aria-keyshortcuts="Escape" type="button">Cancel</button>
+            <button class="primary" id="save-post" aria-keyshortcuts="Control+Enter Meta+Enter" type="submit">Save post</button>
           </div>
         </form>
 
         <section id="controls" class="controls" hidden>
           <label class="search">
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16 16 4 4"/></svg>
-            <input id="search" aria-label="Search bookmarks" type="search" placeholder="Search posts, authors, tags and notes">
+            <input id="search" aria-label="Search bookmarks" type="search" enterkeyhint="search" autocomplete="off" placeholder="Search posts, authors or tags">
           </label>
           <select id="sort" aria-label="Sort posts">
             <option value="newest">Newest saved</option>
@@ -98,7 +100,7 @@
           </select>
         </section>
         <button id="delete-folder" class="danger-text" hidden>Delete folder</button>
-        <section id="bookmark-grid" class="bookmark-grid" aria-live="polite"></section>
+        <section id="bookmark-grid" class="bookmark-grid" aria-label="Saved bookmarks"></section>
         <section id="empty" class="empty" hidden>
           <h2>No matching posts</h2>
           <button id="clear-filters" class="secondary">Show all posts</button>
@@ -106,7 +108,7 @@
 
         <section class="info">
           <h2>Where are my posts saved?</h2>
-          <p>The website and Chrome extension each keep a separate library in your browser. Use Export JSON in one and Import JSON in the other to move your posts. Keep a backup before clearing browser data.</p>
+          <p>The website and Chrome extension each keep a separate library in your browser. Use Export JSON in one and Import JSON in the other to transfer your posts. Exports include your full library. Keep a backup before clearing browser data.</p>
           <details class="web-only">
             <summary>How to install the Chrome extension</summary>
             <p>Download and unzip the extension. Open <code>chrome://extensions</code>, enable Developer mode, choose <strong>Load unpacked</strong> and select the folder containing <code>manifest.json</code>. Reload LinkedIn to see Save below a post.</p>

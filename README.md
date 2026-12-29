@@ -1,55 +1,69 @@
 # LinkedIn Post Bookmarker
 
-[Open the web app](https://www.mananagarwal.in/ai-tinkering/bookmarker/) · [Download the Chrome extension](https://www.mananagarwal.in/ai-tinkering/bookmarker/linkedin-post-bookmarker.zip)
+**[Open LinkedIn Post Bookmarker](https://www.mananagarwal.in/ai-tinkering/bookmarker/)** · [All apps](https://www.mananagarwal.in/apps/) · [Chrome extension ZIP](https://www.mananagarwal.in/ai-tinkering/bookmarker/linkedin-post-bookmarker.zip)
 
-Keep a searchable library of LinkedIn posts and articles in your browser. Start by pasting a post link or importing a JSON backup. The library starts empty and works without an account.
+Save LinkedIn posts and articles, put them in folders and find them later by title, author, tag or note. The web app starts empty and works on a phone or computer. You can start without installing anything or creating an account.
 
-## Save and find posts
+## Save your first post
 
-1. Paste a LinkedIn post or article URL. Links under `/posts/`, `/pulse/` and `/feed/update/urn:li:…` are supported. Use the full URL for shortened links.
-2. Add a title, author, tags and notes as needed. Type a new folder name or select an existing one. **Save post** stores the bookmark in this browser.
-3. Search titles, URLs, authors, notes, folders, tags or captured post text. Filter by folder, favourite or unread status.
-4. Use **Edit** to revise a bookmark or move it. Deleting a folder moves its bookmarks to the first remaining folder.
+1. Copy a post or article link from LinkedIn and paste it into **LinkedIn link**. Use a full link containing `/posts/`, `/pulse/` or `/feed/update/urn:li:`. For a shortened link, open it first and copy the final address.
+2. Add a title and author if you want them searchable. Choose a folder or type a new name, add notes or comma-separated tags and select **Save post**.
+3. Use **Add post** for another link. Search your saved posts, filter by folder, check **Favorites** or mark a post as read. Select **Edit** to change its details.
 
-The website never fetches LinkedIn pages or metadata. Only opening a saved link takes you to LinkedIn.
+While editing, press Ctrl+Enter or Command+Enter to save. Escape cancels an edit.
 
-## Install the Chrome extension
+Already have a backup? Select **Import JSON** to load it. Deleting a folder moves its bookmarks to the first remaining folder.
 
-1. Unzip the extension download or clone this repository. The extension runs directly from its source files.
-2. Open `chrome://extensions` in Chrome 116 or later and turn on **Developer mode**.
-3. Choose **Load unpacked** and select the folder containing `manifest.json`.
-4. Pin **LinkedIn Post Bookmarker** and reload any open LinkedIn tabs.
+## Choose where to save
 
-Click **Save** under a post to choose a folder and add a note. Shift-click **Save** to reuse your last folder. If LinkedIn omits a post identifier, paste the permanent link into the dialog or open the post on its own page first. The toolbar popup offers recent saves, quick search and a link to **Manage library**.
+| | Web app | Chrome extension |
+| --- | --- | --- |
+| Best for | Pasting links on any device | Saving directly from the LinkedIn feed in desktop Chrome |
+| Post details | You enter the title and author. The app does not fetch LinkedIn pages. | The extension can capture visible text and the author alongside the link. |
+| Storage | Local storage for this site and browser profile | The extension’s own Chrome profile storage |
 
-## Storage and backups
+**The libraries are separate.** To move bookmarks between the web app, extension or another device, choose **Export JSON** in the source library, then **Import JSON** in the destination. Import merges by URL. The imported version replaces a matching record, and unsupported links are skipped. Export your current library first if you want to keep both versions.
 
-The web app stores data in local storage for the current site and browser profile. The extension uses its own `chrome.storage.local` space. Each library stays separate. Clearing browser data, removing the extension or closing a private session can erase records.
+**Export CSV** creates a spreadsheet copy. Both export buttons include the entire library, even with filters active. Keep backups private. Clearing site data, removing the extension or closing a private browsing session may erase your saved posts.
 
-To transfer a library, choose **Export JSON** in one and **Import JSON** in the other. Import merges by post URL and replaces matching entries with the imported copy. Unsupported links are skipped. **Export CSV** provides a spreadsheet-friendly copy. Both export formats can contain personal information, so store them privately.
+## Install the optional Chrome extension
 
-The extension requests the `storage` permission. Its content script runs on `https://www.linkedin.com/*` to identify posts and display Save buttons. The save dialog is part of the LinkedIn page, so use the separate library editor for private notes. There are no clipboard reads, analytics or server-side storage.
+1. [Download and unzip the extension](https://www.mananagarwal.in/ai-tinkering/bookmarker/linkedin-post-bookmarker.zip). Keep the extracted folder on your computer.
+2. In Chrome 116 or later, open `chrome://extensions`, turn on **Developer mode**, choose **Load unpacked** and select the folder containing `manifest.json`.
+3. Pin **LinkedIn Post Bookmarker**, refresh LinkedIn and select **Save** beneath a post. Use the toolbar icon to search recent saves or open **Manage library**.
 
-## Run locally and build the extension
+Shift-click **Save** to reuse the last folder. If LinkedIn omits a post identifier, paste its permanent link or open the post on its own page. If LinkedIn changes its feed layout and the button disappears, the web app still accepts links.
 
-Use Python 3 from the repository root. No third-party packages are needed for the build.
+The extension requests the `storage` permission and runs a content script on `https://www.linkedin.com/*` to display Save buttons. Its save dialog appears inside the LinkedIn page. For private notes, use the separate library editor. Neither version reads your clipboard or uploads your library to a server.
+
+## Run from source
+
+Use Python 3.10 or newer. From a clean checkout, run the following commands. The build uses only the standard library.
 
 ```sh
+git clone https://github.com/manan0308/linkedin-post-bookmarker.git
+cd linkedin-post-bookmarker
 python3 build.py
 python3 -m http.server 8080 --bind 127.0.0.1 --directory dist
 ```
 
-Open [the local app](http://127.0.0.1:8080/). The build writes a static website and the installable archive `dist/linkedin-post-bookmarker.zip`. The ZIP includes only the extension runtime. Use `python3 build.py --out PATH` to choose another destination. Deploy the complete output folder under HTTPS at the domain root or a trailing-slash path. All assets use relative paths.
+Visit [the local app](http://127.0.0.1:8080/). Stop the server with Ctrl+C. For a local extension build, load the repository root in Chrome or unzip `dist/linkedin-post-bookmarker.zip`. Only extension runtime files go into the archive.
 
-## Test
+### Development and deployment
 
-Node.js 22 or later runs the storage and manifest tests.
+- Edit `library.html`, `library.css` and `library.js` for the shared library. `store.js` validates bookmarks and implements backup merging. `web.js` handles browser storage.
+- Extension-specific code lives in `background.js`, `content.js` and the popup files. After changes, reload the extension and refresh the LinkedIn tab.
+- Run `python3 build.py` again after edits. To choose a different output folder, run `python3 build.py --out PATH`. Publish that complete directory under HTTPS at the site root or a path ending in a slash. Assets and the ZIP use relative links.
+
+### Tests
+
+Run the storage and manifest checks with Node.js 22 or later.
 
 ```sh
 node --test tests/storage.test.cjs
 ```
 
-The optional browser test uses Python 3, `unzip`, Chromium and Playwright.
+The optional browser test also needs Python 3, `unzip`, Playwright and Chromium. On macOS or Linux run these commands from the repository root.
 
 ```sh
 npm install --no-save --package-lock=false playwright@1.58.2
@@ -57,4 +71,4 @@ npx playwright install chromium
 node tests/browser.cjs
 ```
 
-The browser test starts an isolated Chromium profile, builds a fresh ZIP and restricts the temporary extension copy to a loopback test feed. It checks the web app, persistence, desktop and mobile layouts, extension capture and two-way JSON transfer. It blocks external page requests. LinkedIn may change its markup, so live selectors in `content.js` may need updating independently of these tests.
+The test runs in a disposable Chromium profile. It exercises the web library, mobile layouts, multi-visit persistence, extension capture, exports and two-way JSON transfer. Only the test extension’s match pattern changes, pointing to a local feed. The test blocks external page requests and cannot verify the current LinkedIn feed layout.

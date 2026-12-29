@@ -56,6 +56,11 @@ function renderSidebar() {
   });
   const counts = new Map();
   for (const item of bookmarks) counts.set(item.folder, (counts.get(item.folder) || 0) + 1);
+  const picker = $("#mobile-folder");
+  picker.replaceChildren(new Option("All folders", ""), ...folders.map(folder =>
+    new Option(`${folder} (${counts.get(folder) || 0})`, folder)
+  ));
+  picker.value = folders.includes(activeView) ? activeView : "";
   $("#folder-list").innerHTML = folders.map(folder => `
     <button class="nav-item${activeView === folder ? " active" : ""}" data-folder="${escapeHtml(folder)}" aria-pressed="${activeView === folder}">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5h8l2 3h10v12H2Z"/></svg>
@@ -66,6 +71,7 @@ function renderSidebar() {
 
 function renderCards() {
   const visible = visibleBookmarks();
+  $(".shell").classList.toggle("is-empty", !bookmarks.length && folders.length <= 1);
   $("#view-title").textContent = activeView === "All" ? "All posts" : activeView;
   $("#result-count").textContent = bookmarks.length
     ? `${visible.length} ${visible.length === 1 ? "post" : "posts"} · Saved in this browser`
@@ -97,8 +103,20 @@ function renderCards() {
 }
 
 function render() {
+  const focused = document.activeElement;
+  const oldId = focused.closest(".card")?.dataset.id;
+  const action = focused.dataset.action;
+  const folder = focused.dataset.folder;
   renderSidebar();
   renderCards();
+  // Rebuilding a card or folder list must not send keyboard users back to the top.
+  if (folder) {
+    const button = [...document.querySelectorAll("#folder-list button")].find(el => el.dataset.folder === folder);
+    (button || $("#new-folder")).focus({preventScroll:true});
+  } else if (oldId && action) {
+    const card = [...document.querySelectorAll(".card")].find(el => el.dataset.id === oldId);
+    (card?.querySelector(`[data-action="${action}"]`) || $("#view-title")).focus({preventScroll:true});
+  }
 }
 
 async function load() {
@@ -127,8 +145,8 @@ function openEditor(item, focus = true) {
   $("#edit-form").hidden = false;
   $("#add-post").hidden = true;
   if (focus) {
-    $("#edit-form").scrollIntoView({ block: "nearest" });
-    $(item ? "#edit-title-input" : "#edit-url").focus();
+    $("#edit-form").scrollIntoView({ block: "start" });
+    $(item ? "#edit-title-input" : "#edit-url").focus({preventScroll:true});
   }
 }
 
@@ -155,11 +173,29 @@ $("#folder-list").addEventListener("click", event => {
   const button = event.target.closest("[data-folder]");
   if (button) chooseView(button.dataset.folder);
 });
+$("#mobile-folder").addEventListener("change", event => chooseView(event.target.value || "All"));
 $("#clear-filters").addEventListener("click", () => chooseView("All"));
 $("#search").addEventListener("input", renderCards);
 $("#sort").addEventListener("change", renderCards);
 $("#add-post").addEventListener("click", () => openEditor(null));
-$("#cancel-edit").addEventListener("click", closeEditor);
+$("#cancel-edit").addEventListener("click", () => {
+  const id = $("#edit-id").value;
+  closeEditor();
+  const card = [...document.querySelectorAll(".card")].find(el => el.dataset.id === id);
+  (card?.querySelector("[data-action=edit]") || $("#add-post")).focus();
+});
+$("#edit-form").addEventListener("keydown", event => {
+  if (event.isComposing) return;
+  if (event.key === "Escape" && !$("#cancel-edit").hidden) {
+    event.preventDefault();
+    $("#cancel-edit").click();
+  }
+  if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
+    event.preventDefault();
+    if (!$("#save-post").disabled) $("#edit-form").requestSubmit();
+  }
+});
+$("#edit-form").addEventListener("input", () => { $("#save-error").hidden = true; });
 $("#edit-folder").addEventListener("focus", event => event.target.select());
 
 $("#new-folder").addEventListener("click", async () => {
@@ -212,6 +248,7 @@ $("#edit-form").addEventListener("submit", async event => {
     tags: $("#edit-tags").value.split(","),
     favorite: $("#edit-favorite").checked
   };
+  if ($("#save-post").disabled) return;
   $("#save-post").disabled = true;
   try {
     if (id) await request({ type: "UPDATE_BOOKMARK", id, changes: bookmark });
@@ -220,10 +257,13 @@ $("#edit-form").addEventListener("submit", async event => {
     $("#search").value = "";
     activeView = "All";
     await load();
+    $("#view-title").focus({preventScroll:true});
+    $("#view-title").scrollIntoView({block:"nearest"});
     showToast(id ? "Bookmark updated" : "Post saved");
   } catch (error) {
     $("#save-error").textContent = error.message;
     $("#save-error").hidden = false;
+    $("#save-error").scrollIntoView({block:"nearest"});
   } finally {
     $("#save-post").disabled = false;
   }
@@ -234,7 +274,10 @@ function download(filename, content, type) {
   const anchor = document.createElement("a");
   anchor.href = url;
   anchor.download = filename;
+  document.body.append(anchor);
   anchor.click();
+  anchor.remove();
+  showToast(`Download requested for ${filename}`);
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
