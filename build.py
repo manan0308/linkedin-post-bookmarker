@@ -42,6 +42,7 @@ def build(out):
     html = html.replace('<script src="library.js"></script>', '''<script src="store.js"></script>
     <script src="demo/sample.js"></script>
     <script src="library.js"></script>''')
+    html = html.replace('<script src=', '<script data-cfasync="false" src=')
     (out / 'index.html').write_text(html + '\n', encoding='utf-8')
     print('Sample library:', out / 'index.html')
     print('Unpackable extension:', archive)
