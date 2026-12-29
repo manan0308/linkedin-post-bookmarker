@@ -1,6 +1,6 @@
 # LinkedIn Post Bookmarker
 
-**[Open LinkedIn Post Bookmarker](https://www.mananagarwal.in/ai-tinkering/bookmarker/)** · [All apps](https://www.mananagarwal.in/apps/) · [Chrome extension ZIP](https://www.mananagarwal.in/ai-tinkering/bookmarker/linkedin-post-bookmarker.zip)
+**[Open LinkedIn Post Bookmarker](https://www.mananagarwal.in/ai-tinkering/bookmarker/)** · [All apps](https://www.mananagarwal.in/apps/) · [Chrome extension ZIP](https://www.mananagarwal.in/ai-tinkering/bookmarker/linkedin-post-bookmarker.zip?v=3c979c18eb752c9a)
 
 Save LinkedIn posts and articles, put them in folders and find them later by title, author, tag or note. The web app starts empty and works on a phone or computer. You can start without installing anything or creating an account.
 
@@ -28,7 +28,7 @@ Already have a backup? Select **Import JSON** to load it. Deleting a folder move
 
 ## Install the optional Chrome extension
 
-1. [Download and unzip the extension](https://www.mananagarwal.in/ai-tinkering/bookmarker/linkedin-post-bookmarker.zip). Keep the extracted folder on your computer.
+1. [Download and unzip the extension](https://www.mananagarwal.in/ai-tinkering/bookmarker/linkedin-post-bookmarker.zip?v=3c979c18eb752c9a). Keep the extracted folder on your computer.
 2. In Chrome 116 or later, open `chrome://extensions`, turn on **Developer mode**, choose **Load unpacked** and select the folder containing `manifest.json`.
 3. Pin **LinkedIn Post Bookmarker**, refresh LinkedIn and select **Save** beneath a post. Use the toolbar icon to search recent saves or open **Manage library**.
 
