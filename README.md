@@ -1,8 +1,21 @@
 # LinkedIn Post Bookmarker
 
-**[Open LinkedIn Post Bookmarker](https://www.mananagarwal.in/ai-tinkering/bookmarker/)** · [All apps](https://www.mananagarwal.in/apps/) · [Chrome extension ZIP](https://www.mananagarwal.in/ai-tinkering/bookmarker/linkedin-post-bookmarker.zip?v=3c979c18eb752c9a)
+[Run locally](#run-the-browser-library-locally) · [Install the Chrome extension](#install-the-optional-chrome-extension) · [More projects](https://www.mananagarwal.in/ai-tinkering/)
 
-Save LinkedIn posts and articles, put them in folders and find them later by title, author, tag or note. The web app starts empty and works on a phone or computer. You can start without installing anything or creating an account.
+Save LinkedIn posts and articles, put them in folders and find them later by title, author, tag or note. Paste links into a local browser library or save directly from your feed with the Chrome extension. Each version stores your bookmarks in your own browser profile.
+
+## Run the browser library locally
+
+Use Git and Python 3.10 or newer. The build uses only the standard library.
+
+```sh
+git clone https://github.com/manan0308/linkedin-post-bookmarker.git
+cd linkedin-post-bookmarker
+python3 build.py
+python3 -m http.server 8071 --bind 127.0.0.1 --directory dist
+```
+
+Open [your local library](http://127.0.0.1:8071/). Keep the terminal open while you use it. Stop the server with Ctrl+C. To return, run the last command from the same directory and open the same address in the same browser profile.
 
 ## Save your first post
 
@@ -18,7 +31,7 @@ Already have a backup? Select **Import JSON** to load it. Deleting a folder move
 
 | | Web app | Chrome extension |
 | --- | --- | --- |
-| Best for | Pasting links on any device | Saving directly from the LinkedIn feed in desktop Chrome |
+| Best for | Pasting links on this computer | Saving directly from the LinkedIn feed in desktop Chrome |
 | Post details | You enter the title and author. The app does not fetch LinkedIn pages. | The extension can capture visible text and the author alongside the link. |
 | Storage | Local storage for this site and browser profile | The extension’s own Chrome profile storage |
 
@@ -28,7 +41,7 @@ Already have a backup? Select **Import JSON** to load it. Deleting a folder move
 
 ## Install the optional Chrome extension
 
-1. [Download and unzip the extension](https://www.mananagarwal.in/ai-tinkering/bookmarker/linkedin-post-bookmarker.zip?v=3c979c18eb752c9a). Keep the extracted folder on your computer.
+1. [Download the source ZIP](https://github.com/manan0308/linkedin-post-bookmarker/archive/refs/heads/main.zip) and extract it. Keep the folder containing `manifest.json` on your computer. If you have already cloned the repository, use the checkout instead. You can also unpack `dist/linkedin-post-bookmarker.zip` after building locally.
 2. In Chrome 116 or later, open `chrome://extensions`, turn on **Developer mode**, choose **Load unpacked** and select the folder containing `manifest.json`.
 3. Pin **LinkedIn Post Bookmarker**, refresh LinkedIn and select **Save** beneath a post. Use the toolbar icon to search recent saves or open **Manage library**.
 
@@ -36,20 +49,7 @@ Shift-click **Save** to reuse the last folder. If LinkedIn omits a post identifi
 
 The extension requests the `storage` permission and runs a content script on `https://www.linkedin.com/*` to display Save buttons. Its save dialog appears inside the LinkedIn page. For private notes, use the separate library editor. Neither version reads your clipboard or uploads your library to a server.
 
-## Run from source
-
-Use Python 3.10 or newer. From a clean checkout, run the following commands. The build uses only the standard library.
-
-```sh
-git clone https://github.com/manan0308/linkedin-post-bookmarker.git
-cd linkedin-post-bookmarker
-python3 build.py
-python3 -m http.server 8080 --bind 127.0.0.1 --directory dist
-```
-
-Visit [the local app](http://127.0.0.1:8080/). Stop the server with Ctrl+C. For a local extension build, load the repository root in Chrome or unzip `dist/linkedin-post-bookmarker.zip`. Only extension runtime files go into the archive.
-
-### Development and deployment
+## Development and self-hosting
 
 - Edit `library.html`, `library.css` and `library.js` for the shared library. `store.js` validates bookmarks and implements backup merging. `web.js` handles browser storage.
 - Extension-specific code lives in `background.js`, `content.js` and the popup files. After changes, reload the extension and refresh the LinkedIn tab.
